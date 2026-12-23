@@ -7,14 +7,12 @@ const prisma = new PrismaClient();
 export async function POST(req: Request) {
   try {
     const { questionId, choice } = await req.json();
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     
-    // בדיקה כפולה בשרת שהבן אדם לא הצביע
     if (cookieStore.get(`voted_${questionId}`)) {
-      return NextResponse.json({ success: true, ignored: true }); // אשליית הצלחה למי שמנסה לרמות
+      return NextResponse.json({ success: true, ignored: true });
     }
 
-    // הוספת הקול למסד הנתונים
     if (choice === 'בעד') {
       await prisma.question.update({
         where: { id: questionId },
@@ -27,7 +25,6 @@ export async function POST(req: Request) {
       });
     }
 
-    // נעילת המשתמש עם עוגייה לשנה
     cookieStore.set(`voted_${questionId}`, 'true', { maxAge: 60 * 60 * 24 * 365 });
 
     return NextResponse.json({ success: true });

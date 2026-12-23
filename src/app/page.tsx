@@ -10,12 +10,16 @@ export default async function Home() {
     orderBy: { createdAt: 'desc' }
   });
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const hasVotedCookie = cookieStore.get(`voted_${question?.id}`);
   const hasVoted = !!hasVotedCookie;
 
   if (!question) {
-    return <div className="min-h-screen bg-[#0F172A] flex items-center justify-center text-white">אין שאלה פעילה כרגע.</div>;
+    return (
+      <div className="min-h-screen bg-[#0F172A] flex items-center justify-center text-white font-sans text-xl font-bold">
+        אין שאלה פעילה כרגע.
+      </div>
+    );
   }
 
   return (
